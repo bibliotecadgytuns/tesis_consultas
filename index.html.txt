@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Consulta de Tesis</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; color: #222; }
+    h1 { margin-bottom: 4px; }
+    .subtitulo { color: #666; margin-top: 0; margin-bottom: 16px; font-size: 14px; }
+    .controles { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    input, select { padding: 8px; font-size: 14px; border: 1px solid #ccc; border-radius: 6px; }
+    input { flex: 1; min-width: 240px; }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; }
+    th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; vertical-align: top; }
+    th { background: #f2f2f2; position: sticky; top: 0; }
+    tr:nth-child(even) { background: #fafafa; }
+    tr:hover { background: #eef5ff; }
+    .tabla-scroll { max-height: 70vh; overflow: auto; border: 1px solid #ddd; border-radius: 6px; }
+    .contador { font-size: 13px; color: #555; margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <h1>Tesis Realizadas</h1>
+  <p class="subtitulo">Consultá y filtrá por autor, título, director, carrera, etc.</p>
+
+  <div class="controles">
+    <input type="text" id="buscador" placeholder="Buscar en todos los campos...">
+    <select id="filtroCarrera"><option value="">Todas las carreras</option></select>
+    <select id="filtroNivel"><option value="">Todos los niveles</option></select>
+    <select id="filtroEstado"><option value="">Todos los estados</option></select>
+  </div>
+
+  <div class="contador" id="contador"></div>
+
+  <div class="tabla-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Acta</th><th>Fecha</th><th>Autor</th><th>Título</th><th>Director</th>
+          <th>Co-Director</th><th>Carrera</th><th>Nivel</th><th>Estado</th><th>Observaciones</th>
+        </tr>
+      </thead>
+      <tbody id="cuerpoTabla"></tbody>
+    </table>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
