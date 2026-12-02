@@ -49,7 +49,6 @@ fetch('datos.json')
 // 2) Llenar un selector
 function llenarSelect(idSelect, campo) {
   const select = document.getElementById(idSelect);
-  // Si no se encuentra el select, salimos
   if (!select) return; 
   
   const valores = [...new Set(datosGlobales.map(d => d[campo]).filter(v => v && v !== ""))]
@@ -95,7 +94,6 @@ function aplicarFiltros() {
   const texto = document.getElementById('buscador').value.toLowerCase().trim();
   const carrera = document.getElementById('filtroCarrera').value;
   
-  // Buscamos el select de nivel de forma segura
   const selectNivel = document.getElementById('filtroNivel');
   const nivel = selectNivel ? selectNivel.value : "";
 
