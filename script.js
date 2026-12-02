@@ -5,25 +5,20 @@ const COLUMNAS = ["Acta","Fecha","Autor","Título","Director","Co-Director","Car
 fetch('datos.json')
   .then(r => r.json())
   .then(datos => {
-    // Magia para arreglar filas corridas y limpiar espacios
+    // Limpiamos espacios y arreglamos filas corridas por comas
     datosGlobales = datos.map(fila => {
       let nuevaFila = {};
       
-      // Normalizamos los nombres de las columnas (quitamos espacios)
       for (let clave in fila) {
         let claveLimpia = clave.trim();
         nuevaFila[claveLimpia] = typeof fila[clave] === 'string' ? fila[clave].trim() : fila[clave];
       }
 
-      // --- REPARADOR DE FILAS CORRIDAS ---
-      // Si la columna "Acta" tiene una coma o punto y coma, es porque la fila se rompió al exportar
+      // Reparador de filas corridas
       if (nuevaFila.Acta && (nuevaFila.Acta.includes(',') || nuevaFila.Acta.includes(';'))) {
-        // Unimos todos los datos de la fila en un solo texto
         let textoCompleto = Object.values(nuevaFila).join(' ');
-        // Volvemos a separar por comas o punto y comas
         let partes = textoCompleto.split(/[,;]/).map(p => p.trim());
         
-        // Reasignamos las partes a las columnas correctas
         if (partes.length >= 10) {
             nuevaFila.Acta = partes[0];
             nuevaFila.Fecha = partes[1];
@@ -31,19 +26,18 @@ fetch('datos.json')
             nuevaFila.Título = partes[3];
             nuevaFila.Director = partes[4];
             nuevaFila.Co_Director = partes[5] || "";
-            // Buscamos dónde quedó la carrera (suele ser la 6ta o 7ma parte)
             nuevaFila.Carrera = partes[6];
             nuevaFila.Nivel = partes[7] || "";
             nuevaFila.Estado = partes[8] || "";
             nuevaFila.Observaciones = partes.slice(9).join(' ') || "";
         }
       }
-      // -----------------------------------
-
       return nuevaFila;
     });
 
+    // Llenamos los selectores
     llenarSelect("filtroCarrera", "Carrera");
+    llenarSelect("filtroNivel", "Nivel"); 
     aplicarFiltros();
   })
   .catch(err => {
@@ -52,9 +46,12 @@ fetch('datos.json')
     console.error(err);
   });
 
-// 2) Llenar el selector de carreras
+// 2) Llenar un selector
 function llenarSelect(idSelect, campo) {
   const select = document.getElementById(idSelect);
+  // Si no se encuentra el select, salimos
+  if (!select) return; 
+  
   const valores = [...new Set(datosGlobales.map(d => d[campo]).filter(v => v && v !== ""))]
     .sort((a, b) => a.localeCompare(b, 'es'));
     
@@ -78,7 +75,6 @@ function mostrarTabla(datos) {
       const td = document.createElement('td');
       let valor = fila[col];
       
-      // Arreglo visual: Si la columna es Co-Director y en el JSON se llamó "Co-Director"
       if (col === "Co-Director" && !valor) {
         valor = fila["Co_Director"]; 
       }
@@ -94,16 +90,18 @@ function mostrarTabla(datos) {
     `Mostrando ${datos.length} de ${datosGlobales.length} tesis`;
 }
 
-// 4) Aplicar filtro de carrera y buscador
+// 4) Aplicar filtros (Carrera + Nivel + Buscador)
 function aplicarFiltros() {
   const texto = document.getElementById('buscador').value.toLowerCase().trim();
   const carrera = document.getElementById('filtroCarrera').value;
+  
+  // Buscamos el select de nivel de forma segura
+  const selectNivel = document.getElementById('filtroNivel');
+  const nivel = selectNivel ? selectNivel.value : "";
 
   const filtrados = datosGlobales.filter(d => {
-    // Si eligió una carrera y no coincide, lo oculta
     if (carrera && d.Carrera !== carrera) return false;
-    
-    // Buscador de texto
+    if (nivel && d.Nivel !== nivel) return false;
     if (texto) {
       const todo = COLUMNAS.map(c => d[c] || "").join(" ").toLowerCase();
       if (!todo.includes(texto)) return false;
@@ -117,3 +115,6 @@ function aplicarFiltros() {
 // 5) Eventos
 document.getElementById('buscador').addEventListener('input', aplicarFiltros);
 document.getElementById('filtroCarrera').addEventListener('change', aplicarFiltros);
+if(document.getElementById('filtroNivel')) {
+  document.getElementById('filtroNivel').addEventListener('change', aplicarFiltros);
+}
