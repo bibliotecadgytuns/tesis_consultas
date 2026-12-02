@@ -5,7 +5,21 @@ const COLUMNAS = ["Acta","Fecha","Autor","Título","Director","Co-Director","Car
 fetch('datos.json')
   .then(r => r.json())
   .then(datos => {
-    datosGlobales = datos;
+    // Normalizamos los datos: quitamos espacios en blanco de las claves y de los textos
+    datosGlobales = datos.map(fila => {
+      let nuevaFila = {};
+      // Recorremos cada propiedad de la fila
+      for (let clave in fila) {
+        // Limpiamos el nombre de la clave (ej. "Nivel " -> "Nivel")
+        let claveLimpia = clave.trim();
+        // Si el valor es texto, le quitamos espacios extra a los lados
+        let valorLimpio = typeof fila[clave] === 'string' ? fila[clave].trim() : fila[clave];
+        nuevaFila[claveLimpia] = valorLimpio;
+      }
+      return nuevaFila;
+    });
+
+    // Verificamos si realmente existen las columnas antes de llenar los selectores
     llenarSelect("filtroCarrera", "Carrera");
     llenarSelect("filtroNivel", "Nivel");
     llenarSelect("filtroEstado", "Estado");
@@ -20,14 +34,26 @@ fetch('datos.json')
 // 2) Llenar un <select> con valores únicos de una columna
 function llenarSelect(idSelect, campo) {
   const select = document.getElementById(idSelect);
-  const valores = [...new Set(datosGlobales.map(d => d[campo]).filter(v => v && v.trim() !== ""))]
-    .sort((a, b) => a.localeCompare(b, 'es'));
-  valores.forEach(v => {
+  // Verificamos si la columna existe en los datos
+  const hayDatos = datosGlobales.some(d => d[campo] !== undefined && d[campo] !== null);
+  
+  if (hayDatos) {
+    const valores = [...new Set(datosGlobales.map(d => d[campo]).filter(v => v && v !== ""))]
+      .sort((a, b) => a.localeCompare(b, 'es'));
+      
+    valores.forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v;
+      opt.textContent = v;
+      select.appendChild(opt);
+    });
+  } else {
+    // Si la columna no existe, le ponemos un aviso
     const opt = document.createElement('option');
-    opt.value = v;
-    opt.textContent = v;
+    opt.textContent = "-- No hay datos --";
     select.appendChild(opt);
-  });
+    console.warn(`La columna "${campo}" no existe en tu archivo JSON.`);
+  }
 }
 
 // 3) Dibujar tabla
@@ -40,6 +66,7 @@ function mostrarTabla(datos) {
     const tr = document.createElement('tr');
     COLUMNAS.forEach(col => {
       const td = document.createElement('td');
+      // Si la columna no existe o está vacía, muestra un guion
       td.textContent = fila[col] != null && fila[col] !== "" ? fila[col] : "—";
       tr.appendChild(td);
     });
